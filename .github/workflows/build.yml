@@ -75,6 +75,31 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: 21
+          cache: gradle
+
+      - name: Configure Gradle repositories
+        if: matrix.name == 'android'
+        shell: bash
+        run: |
+          init_dir="${GRADLE_USER_HOME:-$HOME/.gradle}/init.d"
+          mkdir -p "$init_dir"
+          cat > "$init_dir/selene-maven-central.gradle" <<'GRADLE'
+          gradle.beforeSettings { settings ->
+              // Flutter SDK 的 Gradle 插件通过 includeBuild 加载，有独立的仓库配置。
+              if (settings.gradle.parent == null) {
+                  return
+              }
+
+              def mirror = 'https://maven-central.storage-download.googleapis.com/maven2'
+              settings.pluginManagement.repositories {
+                  maven { url = mirror }
+                  gradlePluginPortal()
+              }
+              settings.dependencyResolutionManagement.repositories {
+                  maven { url = mirror }
+              }
+          }
+          GRADLE
 
       - name: Setup Android SDK
         if: matrix.name == 'android'
