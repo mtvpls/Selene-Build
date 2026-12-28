@@ -26,7 +26,7 @@ jobs:
 
           # macOS / iOS
           - name: macos_ios
-            os: macos-latest
+            os: macos-15
             build-args: "--apple-only --sequential"
 
           # Windows
