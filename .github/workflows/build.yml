@@ -16,7 +16,9 @@ permissions:
 
 jobs:
   build:
+    continue-on-error: ${{ matrix.name == 'macos_ios' }}
     strategy:
+      fail-fast: false
       matrix:
         include:
           # Android
@@ -178,7 +180,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     name: Create Release
-    if: startsWith(github.ref, 'refs/tags/')
+    # Runner provisioning failures must not prevent publishing available artifacts.
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') }}
     env:
       TZ: Asia/Shanghai
     steps:
